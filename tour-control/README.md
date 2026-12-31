@@ -1,5 +1,7 @@
 # Tour Control
 
+[← TourForge](../README.md) · [Noise control](#noise-control) · [Equalizer](#equalizer) · [Connection](#if-the-sound-drops-out) · [Diagnostics](#advanced-diagnostics)
+
 A native GTK 4 control panel for the **JBL Tour One M2** on a Linux desktop with BlueZ, PipeWire and WirePlumber. It works locally, without a phone or account. It is an independent project with no affiliation to JBL.
 
 ## Start here
@@ -20,6 +22,13 @@ In **Noise control**, turn on **ANC Lock** to keep noise cancelling selected. Th
 - To avoid repeated commands, the app allows at most three correction attempts in 30 seconds. It waits longer after failures. A change that reverses itself before the write requires no correction.
 
 ### Advanced diagnostics
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../docs/screenshots/diagnostics-dark.png">
+  <img src="../docs/screenshots/diagnostics-light.png" alt="The Noise modes filter showing an ANC restoration and separate timeout counts" width="100%">
+</picture>
+
+<sub>Simulated headset · [Light view](../docs/screenshots/diagnostics-light.png) · [Dark view](../docs/screenshots/diagnostics-dark.png)</sub>
 
 Open **Diagnostics** for live audio and control status, the selected audio profile, and a timeline of the last 350 events. Use **Mark a dropout** as soon as something sounds wrong. The time records your click. The snapshot is taken when the worker is available, so a short change might be over by then.
 
@@ -42,6 +51,13 @@ On a Tour One M2 with firmware 6.8.0, a read-only check after unplugging confirm
 
 ### If the sound drops out
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../docs/screenshots/connection-dark.png">
+  <img src="../docs/screenshots/connection-light.png" alt="Bluetooth profile, automatic reconnect and an example activity log" width="100%">
+</picture>
+
+<sub>Simulated headset · [Light view](../docs/screenshots/connection-light.png) · [Dark view](../docs/screenshots/connection-dark.png)</sub>
+
 1. Click **Mark a dropout** as soon as possible. Open **Diagnostics** and choose **Incidents**. The marker records the time, current PipeWire profile and Bluetooth stereo stream state. If available, the app also asks the headset for its noise mode and strength. A brief interruption may be over before the app reads it.
 2. If the headphones still show **Connected** but playback is stuck, choose **Restart stereo**. Confirm the brief interruption. It reconnects the JBL stereo profile only. If the whole headset is disconnected, use **Connect** instead.
 3. For recurring interruptions, try **SBC** under **Audio profile** for a session, then compare with **SBC-XQ** or **AAC** if available. A profile change can briefly interrupt playback. Call profiles use the headset mic and can sound different. Check the recording device in your chat app if the profile switches unexpectedly.
@@ -51,9 +67,23 @@ On a Tour One M2 with firmware 6.8.0, a read-only check after unplugging confirm
 
 ### Noise control
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../docs/screenshots/noise-control-dark.png">
+  <img src="../docs/screenshots/noise-control-light.png" alt="ANC Lock with noise cancelling selected and fixed strength set to 4 of 7" width="100%">
+</picture>
+
+<sub>Simulated headset · [Light view](../docs/screenshots/noise-control-light.png) · [Dark view](../docs/screenshots/noise-control-dark.png)</sub>
+
 Select **Noise cancelling** and turn **Adaptive ANC** off to use a fixed level from 0 to 7. A value of 4 is a useful starting point. Turn the switch back on to restore automatic adjustment. **Ambient Aware** has its own slider. **Smart Talk** can temporarily engage TalkThru when you speak. The wear sensor controls automatic play and pause. Under **Connection**, check **Auto power off** if the headphones turn off after inactivity.
 
 ### Equalizer
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../docs/screenshots/equalizer-dark.png">
+  <img src="../docs/screenshots/equalizer-light.png" alt="The Warm preset displayed on the ten-band equalizer before applying it" width="100%">
+</picture>
+
+<sub>Simulated headset · [Light view](../docs/screenshots/equalizer-light.png) · [Dark view](../docs/screenshots/equalizer-dark.png)</sub>
 
 Drag the ten handles in half-decibel steps or choose a preset. The line shows the gains you selected. It does not measure the acoustic response of the headphones. **Apply to headset** writes the curve to the headset. **Revert** discards your edits. **Load original** loads the first compatible curve saved for these headphones on this computer. Click **Apply to headset** to restore it. Changing spatial sound and low volume EQ takes effect immediately, independently of the ten bands.
 
@@ -61,7 +91,7 @@ Settings written to the headphones can affect other paired devices. The app read
 
 ## Installation and maintenance
 
-This checkout runs directly on Ubuntu 26.04 using system Python 3, PyGObject, [GTK 4.16 or later](https://docs.gtk.org/gtk4/css-properties.html), [libadwaita 1.6 or later](https://gnome.pages.gitlab.gnome.org/libadwaita/doc/1.6/css-variables.html) with the Python introspection bindings, Pycairo, BlueZ, PipeWire and WirePlumber. The desktop needs the usual permission to use Bluetooth through BlueZ. No root privileges are needed to run it.
+This checkout runs directly on Ubuntu 26.04 using system Python 3.10 or later, PyGObject, [GTK 4.16 or later](https://docs.gtk.org/gtk4/css-properties.html), [libadwaita 1.6 or later](https://gnome.pages.gitlab.gnome.org/libadwaita/doc/1.6/css-variables.html) with the Python introspection bindings, Pycairo, BlueZ, PipeWire and WirePlumber. The desktop needs the usual permission to use Bluetooth through BlueZ. No root privileges are needed to run it.
 
 From an extracted copy on a Linux filesystem, run the following commands.
 

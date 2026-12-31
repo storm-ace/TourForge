@@ -1,20 +1,58 @@
-# TourForge
+<h1 align="center">
+  <img src="docs/assets/tourforge.svg" alt="TourForge" width="100%">
+</h1>
 
-Linux controls and offline firmware research for the **JBL Tour One M2**. TourForge is an independent project with no affiliation to JBL or Harman.
+<p align="center">
+  <strong>Control your JBL Tour One M2 on Linux.</strong><br>
+  Tune your sound, keep noise cancelling on and trace Bluetooth dropouts from your desktop.
+</p>
 
-| I want to… | Start here |
-| --- | --- |
-| Adjust ANC or the ten-band equalizer | [Tour Control](tour-control/README.md) |
-| Track intermittent audio or ANC dropouts | [Diagnostics and event markers](tour-control/README.md#advanced-diagnostics) |
-| Check a local copy of the stock 6.8.0 update | [Offline checker](#check-a-stock-update) |
-| Estimate whether a recovery copy could fit | [Storage calculator](#compare-storage-requirements) |
-| Review the hardware evidence and open questions | [Tour One M2 research](docs/tour-one-m2.md) |
+<p align="center">
+  <a href="#quick-start"><img src="docs/assets/platform.svg" alt="Linux with GTK 4.16 or later"></a>
+  <a href="tour-control/README.md#installation-and-maintenance"><img src="docs/assets/python.svg" alt="Python 3.10 or later"></a>
+  <a href="LICENSE"><img src="docs/assets/license.svg" alt="Apache License 2.0"></a>
+</p>
 
-Tour Control can change headset settings. The research tools run offline and never access a headset. This repository provides no firmware binaries, custom firmware or flashing utility. Recovery after a failed boot remains unverified.
+<p align="center">
+  <a href="#quick-start"><strong>Quick start</strong></a> &nbsp;·&nbsp;
+  <a href="tour-control/README.md">App guide</a> &nbsp;·&nbsp;
+  <a href="#track-a-dropout">Diagnostics</a> &nbsp;·&nbsp;
+  <a href="#firmware-research">Firmware research</a> &nbsp;·&nbsp;
+  <a href="https://github.com/storm-ace/TourForge/issues">Issues</a>
+</p>
 
-## Run Tour Control
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="tour-control/README.md#noise-control">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/noise-control-dark.png">
+          <img alt="Noise control with ANC Lock on, fixed strength 4 of 7 and Smart Talk off" src="docs/screenshots/noise-control-light.png" width="100%">
+        </picture>
+      </a>
+      <br><strong>Noise control</strong><br>
+      Choose fixed or adaptive ANC. Turn on ANC Lock to restore noise cancelling after a mode change.
+    </td>
+    <td width="50%" valign="top">
+      <a href="tour-control/README.md#equalizer">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/equalizer-dark.png">
+          <img alt="Ten-band equalizer previewing the Warm preset before applying it to the headset" src="docs/screenshots/equalizer-light.png" width="100%">
+        </picture>
+      </a>
+      <br><strong>Ten-band equalizer</strong><br>
+      Adjust a preset in half-decibel steps, apply it to the headset or reload your first saved curve.
+    </td>
+  </tr>
+</table>
 
-Use a Linux desktop with Python 3.10+, PyGObject, Pycairo, GTK 4.16+, libadwaita 1.6+, BlueZ, PipeWire and WirePlumber. The app uses the system Python bindings and has been tested on Ubuntu 26.04. Pair the headset in Bluetooth Settings first.
+<sub>Tour Control running with simulated headset data. Select a screenshot to open the full-size view in the guide.</sub>
+
+<a name="run-tour-control"></a>
+
+## Quick start
+
+Pair your **JBL Tour One M2** in your desktop’s Bluetooth settings. Then run Tour Control from the checkout.
 
 ```sh
 git clone https://github.com/storm-ace/TourForge.git
@@ -22,21 +60,77 @@ cd TourForge/tour-control
 /usr/bin/python3 tour-control
 ```
 
-To add a desktop entry, run `/usr/bin/python3 install-launcher` in the same directory. It points to the current checkout. No root privileges are needed.
+<details>
+<summary><strong>Linux requirements and optional desktop launcher</strong></summary>
 
-- **Noise control** supports fixed and adaptive ANC, ambient modes and Smart Talk. Optional ANC Lock watches the reported mode and reselects noise cancelling after an unexpected change.
-- **Equalizer** lets you preview ten band settings on a graph, apply a preset and restore the first compatible curve saved locally.
-- **Connection** shows the Bluetooth audio and control links separately and offers bounded audio reconnection attempts after a timeout.
-- **Diagnostics** records events locally. Press **Ctrl+D** when a dropout occurs. The battery panel shows charge level, charging status and voltage when the device supplies a usable reading.
+Tour Control uses the system Python bindings. The app has been tested on Ubuntu 26.04.
 
-The app needs to stay open or minimized for monitoring and ANC Lock. It cannot measure audible noise cancellation or keep Bluetooth alive during a power loss. See the [app guide](tour-control/README.md) for permissions, storage, limitations and removal.
+| Component | Requirements |
+| --- | --- |
+| Desktop | GTK 4.16+, libadwaita 1.6+, PyGObject and Pycairo |
+| Runtime | Python 3.10+ and the GTK and libadwaita introspection bindings |
+| Bluetooth and audio | BlueZ, PipeWire and WirePlumber |
 
-## Check a stock update
+Run `/usr/bin/python3 install-launcher` from the `tour-control` directory to add a menu entry for your user. The launcher points to the current checkout. No root privileges are needed.
 
-The [checker](tools/verify_m2.py) covers one known release for product **2085**. Use Python 3.9 or later with standard library LZMA support. Run the following from the repository root with a local directory containing the two original files listed below.
+See the [installation guide](tour-control/README.md#installation-and-maintenance) for settings, local storage and removal.
 
-- `ota_config.json` from the [Harman 2085 release manifest](https://storage.harman.com/MyJBLHeadphones/ota/release/2085/ota_config.json)
-- `JBL_Tour_One_2_App_V6.8.0_lzma.bin` from [Harman’s 6.8.0 release](https://storage.harman.com/MyJBLHeadphones/ota/release/2085/JBL_Tour_One_2_App_V6.8.0_lzma.bin)
+</details>
+
+Allow about 30 seconds for the separate control link to connect. If audio works but the controls stay unavailable, close the JBL phone app and press <kbd>Ctrl</kbd> + <kbd>R</kbd> to refresh.
+
+> [!TIP]
+> Leave Tour Control open or minimized for ANC Lock and monitoring. The lock watches the reported listening mode. It cannot detect a change in what you hear if the headset still reports ANC.
+
+## Track a dropout
+
+Press <kbd>Ctrl</kbd> + <kbd>D</kbd> while the app has focus, or click **Mark a dropout**. Open **Diagnostics → Incidents** to compare your marker with nearby Bluetooth events and listening mode changes.
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="tour-control/README.md#if-the-sound-drops-out">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/connection-dark.png">
+          <img alt="Connection page showing the SBC-XQ audio profile, automatic reconnect and an example activity log" src="docs/screenshots/connection-light.png" width="100%">
+        </picture>
+      </a>
+      <br><strong>Connection</strong><br>
+      Switch audio profiles, restart stereo or let Tour Control retry after an audio timeout.
+    </td>
+    <td width="50%" valign="top">
+      <a href="tour-control/README.md#advanced-diagnostics">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/diagnostics-dark.png">
+          <img alt="Simulated diagnostics with separate timeout counts, battery level and one confirmed ANC restoration" src="docs/screenshots/diagnostics-light.png" width="100%">
+        </picture>
+      </a>
+      <br><strong>Diagnostics</strong><br>
+      Compare audio and control timeouts, review ANC changes and export a local report.
+    </td>
+  </tr>
+</table>
+
+A control timeout can leave audio playing. The [battery panel](tour-control/README.md#battery-monitoring) shows voltage only when the headset supplies a usable reading. The tested M2 reported battery level and charging status only.
+
+## Firmware research
+
+Both tools run offline and never connect to the headset. The [hardware and recovery notes](docs/tour-one-m2.md) cover product IDs, the stock update, charging and open questions.
+
+> [!IMPORTANT]
+> TourForge contains no firmware binaries or flashing utility. Recovery after a failed boot remains unverified. A settings reset erases pairings and does not establish a firmware restore path.
+
+<a name="check-a-stock-update"></a>
+
+<details>
+<summary><strong>Check a stock update</strong> · Tour One M2, product 2085, firmware 6.8.0</summary>
+
+The [checker](tools/verify_m2.py) requires Python 3.9+ with standard library LZMA support. Keep the two original files together in a local directory outside the repository.
+
+- [Harman release manifest](https://storage.harman.com/MyJBLHeadphones/ota/release/2085/ota_config.json) — `ota_config.json`
+- [Harman application update](https://storage.harman.com/MyJBLHeadphones/ota/release/2085/JBL_Tour_One_2_App_V6.8.0_lzma.bin) — `JBL_Tour_One_2_App_V6.8.0_lzma.bin`
+
+From the repository root, run the checker with the directory path.
 
 ```sh
 python3 -I tools/verify_m2.py /path/to/stock-files
@@ -44,29 +138,43 @@ python3 -I tools/verify_m2.py /path/to/stock-files
 
 A stock ZIP with the two files under `JBL-Tour-One-M2-2085-6.8.0/` also works. Add `--fcc /path/to/internal-photos.pdf` to compare a copy of the [FCC exhibit](https://fccid.io/APITOURONEM2/Internal-Photos/Internal-Photos-6130048) with its reference digest.
 
-The checker pins both files by size and SHA-256, verifies the manifest details, checks its MD5 and inspects 16 compressed parts in memory. It never writes the expanded image. The hosted manifest may change. A mismatch means the input differs from this snapshot. No check here establishes bootability or device signature acceptance.
+The checker compares sizes and SHA-256 digests, verifies the manifest details, checks its MD5 and inspects 16 compressed parts in memory. It never writes the expanded image. The hosted manifest may change. A mismatch means the input differs from this snapshot. These checks cannot establish bootability or device signature acceptance.
 
-## Compare storage requirements
+</details>
+
+<a name="compare-storage-requirements"></a>
+
+<details>
+<summary><strong>Compare storage requirements</strong> · Interactive flash calculator</summary>
 
 Open [tools/flash-budget.html](tools/flash-budget.html) locally in a browser after cloning. Change the assumed flash capacity, running image size or space reserved for other data to compare three recovery scenarios. The initial 8 MiB figure comes from the main build settings. Physical capacity, flash layout and available RAM remain unconfirmed.
 
-## Run the tests
+</details>
 
-From the repository root, run the checker tests and the Linux app tests with synthetic inputs.
+## Contributing
+
+[Report an issue](https://github.com/storm-ace/TourForge/issues/new) with your headset model, product ID if known, firmware version, OS, audio profile and what changed during playback. Review exported reports before sharing. Omit Bluetooth addresses, personal aliases, serial numbers, private timestamps and raw captures.
+
+<a name="run-the-tests"></a>
+
+<details>
+<summary><strong>Run the tests</strong> · Simulated hardware</summary>
+
+Run these commands from the repository root.
 
 ```sh
 python3 -m unittest discover -s tools -v
 (cd tour-control && /usr/bin/python3 -m unittest -v)
 ```
 
-On a desktop with the GTK dependencies installed, include the simulated GUI tests with the following command.
+On a desktop with the GTK dependencies installed, include the GUI tests with the following command.
 
 ```sh
 (cd tour-control && TOUR_TEST_GUI=1 /usr/bin/python3 -m unittest -v)
 ```
 
-## Contributing
+</details>
 
-When reporting a problem, include the headset model, product ID if known, firmware version, OS, audio profile and what changed during playback. Remove Bluetooth addresses, personal aliases, serial numbers, timestamps you consider private and raw packet captures. Keep vendor files and device backups outside the repository.
+---
 
-TourForge source is licensed under [Apache 2.0](LICENSE). The license covers this project’s own work. JBL and Harman retain their rights in their products and firmware.
+TourForge is an independent project licensed under [Apache 2.0](LICENSE). It is unaffiliated with JBL or Harman. Their products and firmware remain the property of their respective rights holders.
