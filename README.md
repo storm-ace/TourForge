@@ -14,7 +14,8 @@
 </p>
 
 <p align="center">
-  <a href="#quick-start"><strong>Quick start</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/storm-ace/TourForge/releases/latest"><strong>Download for Linux</strong></a> &nbsp;·&nbsp;
+  <a href="#quick-start">Quick start</a> &nbsp;·&nbsp;
   <a href="tour-control/README.md">App guide</a> &nbsp;·&nbsp;
   <a href="#track-a-dropout">Diagnostics</a> &nbsp;·&nbsp;
   <a href="#firmware-research">Firmware research</a> &nbsp;·&nbsp;
@@ -52,7 +53,14 @@
 
 ## Quick start
 
-Pair your **JBL Tour One M2** in your desktop’s Bluetooth settings. Then run Tour Control from the checkout.
+Download [Tour Control for Linux](https://github.com/storm-ace/TourForge/releases/latest) and pair your **JBL Tour One M2** in Bluetooth Settings.
+
+| Download | How to run |
+| --- | --- |
+| Debian or Ubuntu `.deb` | Open with your package installer and launch **Tour Control**. Requires GTK 4.16+ and libadwaita 1.6+. |
+| Linux `.tar.gz` | Extract the whole folder and run `./tour-control` inside it. Install the system dependencies below first. |
+
+The [installation guide](tour-control/README.md#installation-and-maintenance) covers checksum verification and removal. To run directly from source, use
 
 ```sh
 git clone https://github.com/storm-ace/TourForge.git
@@ -71,7 +79,7 @@ Tour Control uses the system Python bindings. The app has been tested on Ubuntu 
 | Runtime | Python 3.10+ and the GTK and libadwaita introspection bindings |
 | Bluetooth and audio | BlueZ, PipeWire and WirePlumber |
 
-Run `/usr/bin/python3 install-launcher` from the `tour-control` directory to add a menu entry for your user. The launcher points to the current checkout. No root privileges are needed.
+For the archive or source checkout, run `./install-launcher` alongside the executable to add a per-user menu entry. The Debian package installs its own launcher.
 
 See the [installation guide](tour-control/README.md#installation-and-maintenance) for settings, local storage and removal.
 
@@ -115,10 +123,12 @@ A control timeout can leave audio playing. The [battery panel](tour-control/READ
 
 ## Firmware research
 
-Both tools run offline and never connect to the headset. The [hardware and recovery notes](docs/tour-one-m2.md) cover product IDs, the stock update, charging and open questions.
+The [custom controller](embedded/README.md) runs on an emulated ARM board. Open [Firmware → Run simulation](tour-control/README.md#firmware) to test a policy update and rollback in memory. The app reads your headset’s product and version automatically once connected.
+
+The stock firmware tools run offline and never connect to the headset. The [hardware and recovery notes](docs/tour-one-m2.md) cover product IDs, the stock update, charging and open questions.
 
 > [!IMPORTANT]
-> TourForge contains no firmware binaries or flashing utility. Recovery after a failed boot remains unverified. A settings reset erases pairings and does not establish a firmware restore path.
+> The Linux downloads contain no headset firmware or flashing utility. Recovery after a failed boot remains unverified. A settings reset erases pairings and does not establish a firmware restore path.
 
 <a name="check-a-stock-update"></a>
 
@@ -172,6 +182,8 @@ On a desktop with the GTK dependencies installed, include the GUI tests with the
 ```sh
 (cd tour-control && TOUR_TEST_GUI=1 /usr/bin/python3 -m unittest -v)
 ```
+
+Build and verify the Linux packages with `packaging/build-release.sh` and `packaging/check-release.sh`. These use Bash, GNU tar, dpkg-deb, Git and desktop-file-utils. See [the emulator guide](embedded/README.md) for the separate ARM tests.
 
 </details>
 

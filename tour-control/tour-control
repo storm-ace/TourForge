@@ -1,4 +1,18 @@
 #!/usr/bin/python3
-from tourcontrol.app import App
+import sys
 
-raise SystemExit(App().run())
+from tourcontrol import __version__
+
+
+def main():
+    if sys.argv[1:] == ['--version']:
+        print('Tour Control', __version__)
+        return 0
+
+    from tourcontrol.app import App
+
+    return App().run()
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

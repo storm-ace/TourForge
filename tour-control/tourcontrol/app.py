@@ -10,7 +10,7 @@ gi.require_version('Gdk', '4.0')
 gi.require_version('Adw', '1')
 from gi.repository import Adw, Gdk, GLib, GObject, Gtk
 
-from . import art
+from . import __version__, art, firmware
 from .controller import Controller
 from .diagnostics import (
     FILTERS,
@@ -26,10 +26,11 @@ from .linux import PROFILES
 from .protocol import FREQUENCIES, MODES, PRESETS
 
 ASSETS = Path(__file__).resolve().parents[1] / 'assets'
+USER_DATA = Path(GLib.get_user_data_dir()) / 'tour-control'
 V = Gtk.Orientation.VERTICAL
 H = Gtk.Orientation.HORIZONTAL
 CENTER = Gtk.Align.CENTER
-TABS = ['Noise control', 'Equalizer', 'Connection', 'Diagnostics']
+TABS = ['Noise control', 'Equalizer', 'Connection', 'Diagnostics', 'Firmware']
 
 
 def style(w, classes):
@@ -64,8 +65,11 @@ def device_header(status):
     model = label('JBL Tour One M2', 'model')
     model.set_halign(CENTER)
     device = column(model, status, gap=6, css='hardware')
+    path = USER_DATA / 'tour-one-m2.png'
+    if not path.is_file():
+        path = ASSETS / 'tour-one-m2.png'
     try:
-        photo = Gdk.Texture.new_from_filename(str(ASSETS / 'tour-one-m2.png'))
+        photo = Gdk.Texture.new_from_filename(str(path))
     except GLib.Error:
         # The product photo is optional and kept outside version control.
         device.set_margin_top(18)
@@ -173,7 +177,7 @@ class Window(Adw.ApplicationWindow):
             hhomogeneous=False,
         )
         for i, page in enumerate(
-            (self.noise(), self.equalizer(), self.connection(), self.diagnostics())
+            (self.noise(), self.equalizer(), self.connection(), self.diagnostics(), self.firmware_page())
         ):
             self.stack.add_named(page, str(i))
         inner = Adw.Clamp(
@@ -271,7 +275,7 @@ class Window(Adw.ApplicationWindow):
         self.navigation = style(
             Gtk.ListBox(selection_mode=Gtk.SelectionMode.BROWSE), 'navigation-sidebar'
         )
-        for index, (title, key) in enumerate(zip(TABS, ('noise', 'eq', 'bt', 'pulse'))):
+        for index, (title, key) in enumerate(zip(TABS, ('noise', 'eq', 'bt', 'pulse', 'chip'))):
             item = Gtk.ListBoxRow(
                 child=box(
                     style(drawing(20, 20, art.symbol, key), 'nav-symbol'), label(title), gap=13
@@ -535,6 +539,49 @@ class Window(Adw.ApplicationWindow):
             gap=12,
         )
 
+    def firmware_page(self):
+        self.fw_device = Adw.ActionRow(title='JBL Tour One M2')
+        self.fw_status = Adw.ActionRow(
+            title='Custom firmware unavailable',
+            subtitle='We have yet to verify that the M2 can run our code or recover from a failed update.',
+        )
+        self.fw_test = button('Run simulation', self.simulate_update, 'suggested-action')
+        self.fw_result = row(
+            'Test automatic rollback',
+            'Try a policy update in memory on a virtual board. No headset commands are sent.',
+            self.fw_test,
+        )
+        warning = label(
+            'Experimental firmware can permanently disable or damage your headphones. '
+            'Use it at your own risk. To the extent permitted by law, TourForge contributors '
+            'accept no liability for damage or loss. Simulation cannot guarantee safe updates.',
+            'hint',
+        )
+        warning.set_wrap(True)
+        warning.set_max_width_chars(75)
+        return column(
+            box(label('Headset firmware', 'heading', True), label(f'Tour Control {__version__}', 'hint')),
+            panel(self.fw_device, self.fw_status),
+            label('Development tests', 'heading'),
+            panel(self.fw_result),
+            label('Firmware risks', 'heading'),
+            warning,
+            gap=14,
+        )
+
+    def simulate_update(self):
+        try:
+            cuts = firmware.recovery_check()
+        except ValueError as exc:
+            self.fw_result.set_title('Simulation failed')
+            self.fw_result.set_subtitle(str(exc))
+        else:
+            self.fw_result.set_title('Simulation passed')
+            self.fw_result.set_subtitle(
+                f'The old policy survived {cuts} interrupted writes, corrupted data and a failed trial. '
+                'A confirmed update persisted. No headset was tested.'
+            )
+
     def diagnostics(self):
         self.metrics = []
         tiles = box(even=True, css='stats', gap=8)
@@ -762,6 +809,11 @@ class Window(Adw.ApplicationWindow):
                 x for x in [codec, ('Firmware ' + f['firmware']) if 'firmware' in f else ''] if x
             )
         )
+        product = f.get('product')
+        if online and product is not None and f.get('firmware'):
+            self.fw_device.set_subtitle(f"Product 0x{product:04X} · Firmware {f['firmware']}")
+        else:
+            self.fw_device.set_subtitle('Connect the headset to read its product and firmware.')
         self.draw_power(data)
         battery = f.get('battery')
         self.battery_box.set_visible(online and battery is not None and 0 <= battery <= 100)

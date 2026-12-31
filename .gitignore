@@ -26,3 +26,6 @@ Tour-Control-Diagnostics*.txt
 *.pdf
 .env
 .env.*
+
+# Local package builds
+/dist/

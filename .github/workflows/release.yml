@@ -1,0 +1,59 @@
+name: Test and release Tour Control
+
+on:
+  push:
+    branches: [main]
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Install build and emulation tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends python3-gi desktop-file-utils gcc-arm-none-eabi binutils-arm-none-eabi python3-unicorn
+      - name: Run offline tests and ARM controller simulation
+        run: |
+          /usr/bin/python3 -B -m unittest discover -s tools -v
+          (cd tour-control && /usr/bin/python3 -B -m unittest -v)
+          embedded/test-arm.sh
+      - name: Test the Linux packages
+        run: |
+          packaging/build-release.sh
+          packaging/check-release.sh
+
+  publish:
+    if: github.ref_type == 'tag' && github.repository == 'storm-ace/TourForge'
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Build the tagged version and validate assets
+        run: |
+          test "$(tour-control/tour-control --version)" = "Tour Control ${GITHUB_REF_NAME#v}"
+          if ! command -v desktop-file-validate; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends desktop-file-utils
+          fi
+          packaging/build-release.sh
+          packaging/check-release.sh
+      - name: Publish the Linux downloads and SHA-256 checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag --notes-from-tag \
+            --title "Tour Control $GITHUB_REF_NAME for Linux" \
+            dist/*.deb dist/*.tar.gz dist/SHA256SUMS

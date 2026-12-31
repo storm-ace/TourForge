@@ -34,7 +34,11 @@ class InterfaceTests(unittest.TestCase):
 
         from tourcontrol.app import Gtk, device_header
 
-        with TemporaryDirectory() as folder, patch('tourcontrol.app.ASSETS', Path(folder)):
+        with (
+            TemporaryDirectory() as folder,
+            patch('tourcontrol.app.ASSETS', Path(folder)),
+            patch('tourcontrol.app.USER_DATA', Path(folder) / 'data'),
+        ):
             path = Path(folder) / 'tour-one-m2.png'
             for state in ('missing', 'invalid'):
                 with self.subTest(state=state):
@@ -52,6 +56,30 @@ class InterfaceTests(unittest.TestCase):
             self.assertIsInstance(photo, Gtk.Picture)
             self.assertEqual(photo.get_paintable().get_intrinsic_width(), 2)
             self.assertEqual(photo.get_next_sibling().get_label(), 'JBL Tour One M2')
+
+            user_photo = Path(folder) / 'data' / path.name
+            user_photo.parent.mkdir()
+            cairo.ImageSurface(cairo.FORMAT_ARGB32, 3, 3).write_to_png(str(user_photo))
+            header = device_header(Gtk.Label())
+            self.assertEqual(header.get_first_child().get_paintable().get_intrinsic_width(), 3)
+
+    def test_firmware_simulation_never_sends_commands(self):
+        w = self.window
+        w.tab(4)
+        for product in (0x2085, 0x2086):
+            fields = self.device['fields'] | {'product': product, 'firmware': '6.8.0'}
+            w.render(self.device | {'fields': fields})
+            self.assertIn(f'0x{product:04X}', w.fw_device.get_subtitle())
+            self.assertIn('unavailable', w.fw_status.get_title())
+        w.fw_test.emit('clicked')
+        self.assertEqual(w.fw_result.get_title(), 'Simulation passed')
+        w.render(self.device | {'online': False, 'ready': False, 'fields': {}})
+        self.assertNotIn('6.8.0', w.fw_device.get_subtitle())
+        with patch('tourcontrol.firmware.recovery_check', side_effect=ValueError('bad trial')):
+            w.fw_test.emit('clicked')
+        self.assertEqual(w.fw_result.get_title(), 'Simulation failed')
+        self.assertEqual(w.fw_result.get_subtitle(), 'bad trial')
+        self.controller.send.assert_not_called()
 
     def test_sidebar_and_shortcuts(self):
         from tourcontrol.app import TABS, Gdk

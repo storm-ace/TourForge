@@ -56,6 +56,14 @@ def symbol(widget, cr, w, h, key):
         stroke(cr, (-5, -5), (5, 5), (0, 9), (0, -9), (5, -5), (-5, 5))
     elif key == 'pulse':
         stroke(cr, (-9, 0), (-5, 0), (-2, -7), (2.2, 7), (5, 0), (9, 0))
+    elif key == 'chip':
+        cr.rectangle(-6, -6, 12, 12)
+        cr.rectangle(-2, -2, 4, 4)
+        cr.stroke()
+        for pin in (-3, 3):
+            for side in (-1, 1):
+                stroke(cr, (pin, side * 6), (pin, side * 9))
+                stroke(cr, (side * 6, pin), (side * 9, pin))
     elif key == 'flag':
         cr.scale(0.86, 0.86)
         stroke(cr, (-6.5, 8), (-6.5, -7))

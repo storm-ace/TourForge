@@ -1,16 +1,16 @@
 # Tour Control
 
-[← TourForge](../README.md) · [Noise control](#noise-control) · [Equalizer](#equalizer) · [Connection](#if-the-sound-drops-out) · [Diagnostics](#advanced-diagnostics)
+[← TourForge](../README.md) · [Noise control](#noise-control) · [Equalizer](#equalizer) · [Connection](#if-the-sound-drops-out) · [Diagnostics](#advanced-diagnostics) · [Firmware](#firmware)
 
 A native GTK 4 control panel for the **JBL Tour One M2** on a Linux desktop with BlueZ, PipeWire and WirePlumber. It works locally, without a phone or account. It is an independent project with no affiliation to JBL.
 
 ## Start here
 
-Run `/usr/bin/python3 tour-control` from this directory. If you have [installed the launcher](#installation-and-maintenance), you can also open **Tour Control** from the applications menu. The launcher points to this project, so keep its drive mounted. Pair the headphones for audio in Bluetooth Settings first. The app separately looks for the headset's low-energy control signal. Allow about 30 seconds. Close the JBL phone app and click the refresh arrow if the controls are unavailable. Audio can still work while the control link is down.
+Open **Tour Control** from the applications menu after [installing the package](#installation-and-maintenance), or run `./tour-control` from the extracted folder. Pair the headphones for audio in Bluetooth Settings first. The app separately looks for the headset's low-energy control signal. Allow about 30 seconds. Close the JBL phone app and click the refresh arrow if the controls are unavailable. Audio can still work while the control link is down.
 
 Keep Tour Control open or minimized for ANC Lock, recovery and logging. Closing it ends monitoring and releases the control connection it opened. It does not start on login. A phone app may need you to close Tour Control before it can connect.
 
-Tour Control follows the desktop light or dark theme. Use the sidebar button at the top left to show the device and pages in a narrow window. **Ctrl+1** through **Ctrl+4** switch pages, **Ctrl+R** refreshes the headset status and **Ctrl+D** marks a dropout while the window has focus.
+Tour Control follows the desktop light or dark theme. Use the sidebar button at the top left to show the device and pages in a narrow window. **Ctrl+1** through **Ctrl+5** switch pages, **Ctrl+R** refreshes the headset status and **Ctrl+D** marks a dropout while the window has focus.
 
 ### ANC Lock
 
@@ -89,22 +89,39 @@ Drag the ten handles in half-decibel steps or choose a preset. The line shows th
 
 Settings written to the headphones can affect other paired devices. The app reads back requested changes and reports mismatches. It cannot measure the audible result. EQ editing requires the supported ten-band, 48 kHz peak-filter layout. Custom curves reuse the current header and calibration. This app does not perform acoustic calibration or firmware updates. ANC Lock runs on the PC. JBL documents [firmware updates through the JBL Headphones app](https://www.youtube.com/watch?v=LRJNV5U1Uho).
 
+### Firmware
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../docs/screenshots/firmware-dark.png">
+  <img src="../docs/screenshots/firmware-light.png" alt="Firmware page showing a simulated 2085 headset, unavailable hardware installation and virtual rollback results" width="100%">
+</picture>
+
+**Firmware** shows the product ID and installed version reported by the connected headset. **Run simulation** tests a settings update on a virtual board in memory. It checks interrupted writes, damaged data and rollback after an unconfirmed trial. It sends no device commands. The [ARM controller tests](../embedded/README.md) are separate.
+
+There is no installable custom firmware for the M2 in this release. We have not verified boot recovery or a fix for the intermittent dropouts. Experimental firmware can permanently disable or damage a headset. Use it at your own risk. To the extent permitted by law, contributors accept no liability for damage or loss. See [license sections 7 and 8](../LICENSE).
+
 ## Installation and maintenance
 
 This checkout runs directly on Ubuntu 26.04 using system Python 3.10 or later, PyGObject, [GTK 4.16 or later](https://docs.gtk.org/gtk4/css-properties.html), [libadwaita 1.6 or later](https://gnome.pages.gitlab.gnome.org/libadwaita/doc/1.6/css-variables.html) with the Python introspection bindings, Pycairo, BlueZ, PipeWire and WirePlumber. The desktop needs the usual permission to use Bluetooth through BlueZ. No root privileges are needed to run it.
 
-From an extracted copy on a Linux filesystem, run the following commands.
+Choose a download from [GitHub Releases](https://github.com/storm-ace/TourForge/releases/latest). Save `SHA256SUMS` alongside it. In that folder, run `sha256sum --check --ignore-missing SHA256SUMS` and check for `OK` beside your filename.
+
+**Debian or Ubuntu** · Open the `.deb` in your package installer or run `sudo apt install ./tour-control_0.1.0_all.deb` for version 0.1.0. Open **Tour Control** from your applications menu. Run `tour-control --version` to check the installed version or `sudo apt remove tour-control` to uninstall it. A previous per-user launcher can take precedence over the system entry. Remove that older shortcut as described below if it still opens the old folder.
+
+**Linux archive or source** · Extract the folder on a Linux filesystem. Open a terminal alongside the executable and run the following commands. The menu launcher is optional.
 
 ```sh
 /usr/bin/python3 install-launcher
 /usr/bin/python3 tour-control
 ```
 
-The installer creates a per-user desktop entry and icon. Re-run it if the folder moves. To uninstall, close the app and remove `applications/net.stormace.TourControl.desktop` and `icons/hicolor/scalable/apps/net.stormace.TourControl.svg` under `$XDG_DATA_HOME` (normally `~/.local/share`). Local settings, diagnostics, activity and the original EQ are stored together under `$XDG_STATE_HOME/tour-control` (normally `~/.local/state/tour-control`). Keep that directory if you want to retain the original EQ. Removing the app does not undo changes made to the headphones.
+The archive launcher creates a per-user desktop entry and icon. Re-run it if the folder moves. To uninstall, close the app and remove `applications/net.stormace.TourControl.desktop` and `icons/hicolor/scalable/apps/net.stormace.TourControl.svg` under `$XDG_DATA_HOME` (normally `~/.local/share`).
+
+Local settings, diagnostics, activity and the original EQ are stored together under `$XDG_STATE_HOME/tour-control` (normally `~/.local/state/tour-control`). Keep that directory if you want to retain the original EQ. Removing the app does not undo changes made to the headphones.
 
 ### Headset photo
 
-To match the screenshots, save [JBL’s black Tour One M2 photo](https://global.jbl.com/dw/image/v2/BFND_PRD/on/demandware.static/-/Sites-masterCatalog_Harman/default/dw0a74a507/JBL_TOUR_One_M2_ProductImage_Hero_Black.png?sh=535&sw=535) as `assets/tour-one-m2.png` in this directory and reopen Tour Control. You can also use your own PNG.
+To match the screenshots, save [JBL’s black Tour One M2 photo](https://global.jbl.com/dw/image/v2/BFND_PRD/on/demandware.static/-/Sites-masterCatalog_Harman/default/dw0a74a507/JBL_TOUR_One_M2_ProductImage_Hero_Black.png?sh=535&sw=535) as `~/.local/share/tour-control/tour-one-m2.png` and reopen Tour Control. Create the directory first. If set, `$XDG_DATA_HOME` replaces `~/.local/share`. The archive and checkout also look for `assets/tour-one-m2.png` beside the executable. You can use your own PNG.
 
 The app reads the photo locally and never downloads it. If the file is missing or unreadable, the sidebar starts with the model name and connection status. Git ignores the local PNG.
 

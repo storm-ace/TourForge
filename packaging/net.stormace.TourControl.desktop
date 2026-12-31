@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Tour Control
+GenericName=JBL headset control
+Comment=Control noise cancellation, sound and Bluetooth for the JBL Tour One M2
+Keywords=JBL;Tour;headset;headphones;audio;Bluetooth;equalizer;noise;ANC;
+Exec=tour-control
+Icon=net.stormace.TourControl
+Categories=AudioVideo;Audio;
+StartupNotify=true
+Terminal=false
