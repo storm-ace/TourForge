@@ -4,7 +4,7 @@ The two RAM slots model atomic boot metadata and a single trial boot.
 No filesystem, network or device access. Only the emulator runs the ARM code.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from struct import Struct
 
 # Shared with embedded/controller.c. All delays are in milliseconds.
@@ -15,31 +15,37 @@ UPDATE = _POLICY.pack(b'TFS1', 2, 800, 3000, 10000, 25000)
 
 @dataclass
 class VirtualBoard:
-    confirmed: bytes = BASE
+    # The desktop supplies no files. The ARM harness substitutes its own two builds.
+    base: bytes = BASE
+    update: bytes = UPDATE
+    confirmed: bytes = field(init=False)
     candidate: bytes = b''
     pending: bool = False
     trying: bool = False
 
+    def __post_init__(self):
+        self.confirmed = self.base
+
     def stage(self, data, *, cut=None):
         """Write the inactive slot and schedule one trial after exact readback."""
-        if self.confirmed != BASE or self.pending or self.trying or data != UPDATE:
-            raise ValueError('Expected the built-in virtual board upgrade from policy 1 to 2.')
+        if self.confirmed != self.base or self.pending or self.trying or data != self.update:
+            raise ValueError('Unexpected virtual board update or boot state.')
         self.candidate = data[:cut]
-        self.pending = self.candidate == UPDATE
+        self.pending = self.candidate == self.update
 
     def boot(self):
         # Consume the trial before starting it. Reset without confirmation reverts.
-        self.trying = self.pending and self.candidate == UPDATE
+        if self.confirmed not in (self.base, self.update):
+            raise ValueError('No valid fallback.')
+        self.trying = self.pending and self.candidate == self.update
         self.pending = False
         if self.trying:
             return self.candidate
         self.candidate = b''
-        if self.confirmed not in (BASE, UPDATE):
-            raise ValueError('No valid confirmed policy.')
         return self.confirmed
 
     def confirm(self):
-        if not self.trying or self.candidate != UPDATE:
+        if not self.trying or self.candidate != self.update:
             raise ValueError('No intact trial to confirm.')
         self.confirmed = self.candidate
         self.candidate = b''

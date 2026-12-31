@@ -42,5 +42,8 @@ class UpdateTests(unittest.TestCase):
         self.assertEqual(board.boot(), UPDATE)
 
     def test_unrecognized_fallback_stops(self):
+        board = VirtualBoard()
+        board.stage(UPDATE)
+        board.confirmed = b'bad'
         with self.assertRaises(ValueError):
-            VirtualBoard(confirmed=b'bad').boot()
+            board.boot()

@@ -18,8 +18,7 @@ jobs:
           persist-credentials: false
       - name: Install build and emulation tools
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends python3-gi desktop-file-utils gcc-arm-none-eabi binutils-arm-none-eabi python3-unicorn
+          .github/workflows/install-tools.sh python3-gi desktop-file-utils gcc-arm-none-eabi binutils-arm-none-eabi python3-unicorn
       - name: Run offline tests and ARM controller simulation
         run: |
           /usr/bin/python3 -B -m unittest discover -s tools -v
@@ -45,8 +44,7 @@ jobs:
         run: |
           test "$(tour-control/tour-control --version)" = "Tour Control ${GITHUB_REF_NAME#v}"
           if ! command -v desktop-file-validate; then
-            sudo apt-get update -qq
-            sudo apt-get install -y --no-install-recommends desktop-file-utils
+            .github/workflows/install-tools.sh desktop-file-utils
           fi
           packaging/build-release.sh
           packaging/check-release.sh

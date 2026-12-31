@@ -83,6 +83,14 @@ void reset(void)
                 } while (tries < 3 && now - loss_start >= POLICY->retry[tries]);
             }
         }
+#ifdef TF_MONITOR_ONLY
+        /* The baseline build observes requests without issuing corrections. */
+        actions &= INVALID_POLICY;
+#endif
+#ifdef TF_STALLED
+        /* Deliberate trial failure for the emulated watchdog test. */
+        for (;;) {}
+#endif
         IO->actions = actions;
         IO->reply = request;
     }

@@ -24,7 +24,9 @@ The app and emulator share [one in-memory update model](../tour-control/tourcont
 
 The model keeps a confirmed record while it writes a candidate into a second slot. Only an exact match can start a trial. A reset without confirmation selects the previous record. The test interrupts each byte of the write, corrupts a complete candidate and exercises both reset and confirmation. The GTK button runs the record tests. The separate ARM suite also executes the controller against the resulting records.
 
-The model assumes atomic metadata changes, reliable storage for the confirmed record and an independent reset. It does not test executable replacement, real flash erasure, interrupted metadata writes, a hardware watchdog or physical power loss. A passing test cannot establish that the headset has two slots or can roll back.
+The ARM suite also compiles three complete programs for this virtual board. It stages a new controller beside a passive baseline, interrupts the image write at every byte boundary, and simulates a reset during trial execution. A deliberately stalled program exhausts its instruction budget. A responsive program with the wrong behavior fails its health check. In both cases the next boot selects the previous program. Only a trial that passes the ANC, retry and fault checks is confirmed.
+
+The model assumes atomic metadata changes, reliable storage for the confirmed record and an independent reset. It does not test real flash erasure, interrupted metadata writes, a hardware watchdog or physical power loss. A passing test cannot establish that the headset has two slots or can roll back.
 
 ## What still blocks an M2 build
 
