@@ -78,6 +78,7 @@ Tour Control uses the system Python bindings. The app has been tested on Ubuntu 
 | Desktop | GTK 4.16+, libadwaita 1.6+, PyGObject and Pycairo |
 | Runtime | Python 3.10+ and the GTK and libadwaita introspection bindings |
 | Bluetooth and audio | BlueZ, PipeWire and WirePlumber |
+| [System tray](tour-control/README.md#system-tray) | StatusNotifier host and Dbusmenu GLib bindings |
 
 For the archive or source checkout, run `./install-launcher` alongside the executable to add a per-user menu entry. The Debian package installs its own launcher.
 
@@ -88,7 +89,7 @@ See the [installation guide](tour-control/README.md#installation-and-maintenance
 Allow about 30 seconds for the separate control link to connect. If audio works but the controls stay unavailable, close the JBL phone app and press <kbd>Ctrl</kbd> + <kbd>R</kbd> to refresh.
 
 > [!TIP]
-> Leave Tour Control open or minimized for ANC Lock and monitoring. The lock watches the reported listening mode. It cannot detect a change in what you hear if the headset still reports ANC.
+> Press <kbd>Ctrl</kbd> + <kbd>H</kbd> to [hide Tour Control in the tray](tour-control/README.md#system-tray) while ANC Lock and monitoring keep running. This feature requires 0.2.0 or a newer checkout. ANC Lock can only respond to reported changes in listening mode.
 
 ## Track a dropout
 

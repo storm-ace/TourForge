@@ -16,6 +16,14 @@ Pair your headphones in Bluetooth Settings before opening the app.
 Close the JBL phone app if the separate control link cannot connect.
 Keep Tour Control running to monitor dropouts and use ANC Lock.
 
+System tray
+  Press Ctrl+H to hide the window or enable Close to Tray in the menu.
+  Open the waveform icon to see status, mark a dropout or show the app.
+  Ctrl+Q or Quit Tour Control stops monitoring. Use --tray to start hidden.
+  The tray needs a StatusNotifier host and Dbusmenu GLib bindings
+  (gir1.2-dbusmenu-glib-0.4 on Ubuntu). Without a tray the window opens
+  normally. Automatic startup at login is unchanged.
+
 The Firmware tab tests a policy update in memory on a virtual board.
 This release cannot install or change headset firmware. Hardware recovery
 is unverified. Experimental firmware can permanently disable or damage

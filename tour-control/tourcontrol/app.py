@@ -1,5 +1,6 @@
 """Tour Control, a GTK 4 desktop companion for the JBL Tour One M2."""
 
+import sys
 import time
 from pathlib import Path
 
@@ -8,7 +9,7 @@ import gi
 gi.require_version('Gtk', '4.0')
 gi.require_version('Gdk', '4.0')
 gi.require_version('Adw', '1')
-from gi.repository import Adw, Gdk, GLib, GObject, Gtk
+from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk
 
 from . import __version__, art, firmware
 from .controller import Controller
@@ -138,6 +139,7 @@ class Window(Adw.ApplicationWindow):
         self.level_source = None
         self.level_key = 'level'
         self.controller = Controller(self.render)
+        self.stopped = False
         manager = Adw.StyleManager.get_default()
         self.theme_handler = manager.connect('notify::dark', self.theme_changed)
         self.theme_changed(manager)
@@ -163,6 +165,15 @@ class Window(Adw.ApplicationWindow):
             GObject.BindingFlags.BIDIRECTIONAL | GObject.BindingFlags.SYNC_CREATE,
         )
         header.pack_start(nav_button)
+        menu = Gio.Menu()
+        menu.append('Hide in Tray', 'app.hide')
+        menu.append('Close to Tray', 'app.close-to-tray')
+        menu.append('Quit Tour Control', 'app.quit')
+        self.menu = Gtk.MenuButton(
+            icon_name='open-menu-symbolic', tooltip_text='Background and quit options',
+            menu_model=menu,
+        )
+        header.pack_end(self.menu)
         self.refresh = button('', lambda: self.send('refresh'))
         self.refresh.set_icon_name('view-refresh-symbolic')
         self.refresh.set_tooltip_text('Refresh audio and headset settings (Ctrl+R)')
@@ -238,9 +249,17 @@ class Window(Adw.ApplicationWindow):
         return False
 
     def closing(self, *_):
-        Adw.StyleManager.get_default().disconnect(self.theme_handler)
-        self.controller.stop()
+        app = self.get_application()
+        if app and app.close_action.get_state().get_boolean() and app.hide_to_tray():
+            return True
+        self.stop_monitoring()
         return False
+
+    def stop_monitoring(self):
+        if not self.stopped:
+            self.stopped = True
+            Adw.StyleManager.get_default().disconnect(self.theme_handler)
+            self.controller.stop()
 
     def send(self, *args):
         if self.updating:
@@ -788,6 +807,8 @@ class Window(Adw.ApplicationWindow):
         self.copy.set_sensitive(bool(events))
 
     def render(self, data):
+        if self.stopped:
+            return False
         self.updating = True
         old, self.last = self.last, data
         f = data['fields']
@@ -800,6 +821,9 @@ class Window(Adw.ApplicationWindow):
         self.connect_audio.set_sensitive(free)
         self.refresh.set_sensitive(free)
         self.mark.set_sensitive(data['paired'])
+        app = self.get_application()
+        if app and app.tray:
+            app.tray.update(data)
         self.link.set_text('Connected' if online else ('Disconnected' if free else 'Searching…'))
         toggle(self.dot, 'online', online)
         toggle(self.dot, 'hint', not online)
@@ -920,22 +944,126 @@ class Window(Adw.ApplicationWindow):
 
 class App(Adw.Application):
     def __init__(self):
-        super().__init__(application_id='net.stormace.TourControl')
+        super().__init__(
+            application_id='net.stormace.TourControl',
+            flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE,
+        )
+        self.add_main_option(
+            'tray', 0, GLib.OptionFlags.NONE, GLib.OptionArg.NONE,
+            'Start in the system tray if available', None,
+        )
         self.window = None
+        self.tray = None
+        self.tray_wait = None
+        self.hidden_in_tray = False
+        self.preference = Path(GLib.get_user_config_dir()) / 'tour-control' / 'close-to-tray'
+
+    def do_startup(self):
+        Adw.Application.do_startup(self)
+        self.hide_action = Gio.SimpleAction.new('hide', None)
+        self.hide_action.connect('activate', lambda *_: self.hide_to_tray())
+        self.close_action = Gio.SimpleAction.new_stateful(
+            'close-to-tray', None, GLib.Variant('b', self.preference.is_file())
+        )
+        self.close_action.connect('change-state', self.set_close_to_tray)
+        quit_action = Gio.SimpleAction.new('quit', None)
+        quit_action.connect('activate', lambda *_: self.quit())
+        for action in (self.hide_action, self.close_action, quit_action):
+            self.add_action(action)
+        self.set_accels_for_action('app.hide', ['<Control>h'])
+        self.set_accels_for_action('app.quit', ['<Control>q'])
+        self.tray_available(False)
+
+    def set_close_to_tray(self, action, state):
+        try:
+            if state.get_boolean():
+                self.preference.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+                self.preference.touch(mode=0o600)
+            else:
+                self.preference.unlink(missing_ok=True)
+        except OSError as exc:
+            Gtk.AlertDialog(message='Could not save tray preference', detail=str(exc)).show(self.window)
+            return
+        action.set_state(state)
+
+    def ensure_window(self):
+        if self.window:
+            return
+        css = Gtk.CssProvider()
+        css.load_from_path(str(ASSETS / 'style.css'))
+        Gtk.StyleContext.add_provider_for_display(
+            Gdk.Display.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+        )
+        self.window = Window(self)
+        bus = self.get_dbus_connection()
+        if bus:
+            try:
+                from .tray import Tray
+
+                self.tray = Tray(
+                    bus, ASSETS / 'tour-control.svg', self.activate, self.mark_dropout,
+                    self.quit, self.tray_available,
+                )
+            except (ImportError, ValueError, GLib.Error) as exc:
+                print(f'System tray unavailable: {exc}', file=sys.stderr)
+            if self.tray:
+                self.tray.update(self.window.last)
+        self.window.controller.start()
+
+    def mark_dropout(self):
+        if self.window.mark.get_sensitive():
+            self.window.send('mark')
+
+    def tray_available(self, available):
+        self.hide_action.set_enabled(available)
+        self.close_action.set_enabled(available)
+        if available and self.tray_wait:
+            self.hide_to_tray()
+        elif not available and self.hidden_in_tray:
+            self.activate()
+
+    def cancel_wait(self):
+        if self.tray_wait:
+            GLib.source_remove(self.tray_wait)
+            self.tray_wait = None
+
+    def hide_to_tray(self):
+        if not self.hide_action.get_enabled():
+            return False
+        self.cancel_wait()
+        self.hidden_in_tray = True
+        self.window.set_visible(False)
+        return True
+
+    def do_command_line(self, command):
+        if command.get_options_dict().contains('tray'):
+            self.ensure_window()
+            if self.hide_to_tray():
+                return 0
+            if self.tray and not self.window.get_visible():
+                if not self.tray_wait:
+                    self.tray_wait = GLib.timeout_add(2500, self.tray_timeout)
+                return 0
+        self.activate()
+        return 0
+
+    def tray_timeout(self):
+        self.tray_wait = None
+        self.activate()
+        return GLib.SOURCE_REMOVE
 
     def do_activate(self):
-        if not self.window:
-            css = Gtk.CssProvider()
-            css.load_from_path(str(ASSETS / 'style.css'))
-            Gtk.StyleContext.add_provider_for_display(
-                Gdk.Display.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
-            )
-            self.window = Window(self)
-            self.window.controller.start()
+        self.ensure_window()
+        self.cancel_wait()
+        self.hidden_in_tray = False
         self.window.present()
 
     def do_shutdown(self):
+        self.cancel_wait()
+        if self.tray:
+            self.tray.close()
+            self.tray = None
         if self.window:
-            self.window.controller.stop()
+            self.window.stop_monitoring()
             self.window.controller.join(timeout=4)
         Adw.Application.do_shutdown(self)

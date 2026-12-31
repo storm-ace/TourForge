@@ -1,6 +1,6 @@
 # Tour Control
 
-[← TourForge](../README.md) · [Noise control](#noise-control) · [Equalizer](#equalizer) · [Connection](#if-the-sound-drops-out) · [Diagnostics](#advanced-diagnostics) · [Firmware](#firmware)
+[← TourForge](../README.md) · [System tray](#system-tray) · [Noise control](#noise-control) · [Equalizer](#equalizer) · [Connection](#if-the-sound-drops-out) · [Diagnostics](#advanced-diagnostics) · [Firmware](#firmware)
 
 A native GTK 4 control panel for the **JBL Tour One M2** on a Linux desktop with BlueZ, PipeWire and WirePlumber. It works locally, without a phone or account. It is an independent project with no affiliation to JBL.
 
@@ -8,9 +8,25 @@ A native GTK 4 control panel for the **JBL Tour One M2** on a Linux desktop with
 
 Open **Tour Control** from the applications menu after [installing the package](#installation-and-maintenance), or run `./tour-control` from the extracted folder. Pair the headphones for audio in Bluetooth Settings first. The app separately looks for the headset's low-energy control signal. Allow about 30 seconds. Close the JBL phone app and click the refresh arrow if the controls are unavailable. Audio can still work while the control link is down.
 
-Keep Tour Control open or minimized for ANC Lock, recovery and logging. Closing it ends monitoring and releases the control connection it opened. It does not start on login. A phone app may need you to close Tour Control before it can connect.
+Keep Tour Control running for ANC Lock, recovery and logging. Choose **Quit Tour Control** to release the control link if your phone app needs it.
 
 Tour Control follows the desktop light or dark theme. Use the sidebar button at the top left to show the device and pages in a narrow window. **Ctrl+1** through **Ctrl+5** switch pages, **Ctrl+R** refreshes the headset status and **Ctrl+D** marks a dropout while the window has focus.
+
+### System tray
+
+In version 0.2.0 and later, open the **☰** menu beside Refresh. The waveform icon stays in the system tray while Tour Control is running.
+
+| Action | How |
+| --- | --- |
+| Hide the window once | **Hide in Tray** or **Ctrl+H** |
+| Keep monitoring when you click **×** | Enable **Close to Tray**. This preference starts off and is saved across launches. |
+| Show the window again | Choose **Show Tour Control** from the tray menu or reopen the desktop launcher. |
+| Check battery or mark a dropout | Open the tray menu. It shows the latest mode and battery when available. Choose **Mark a dropout** to record an incident. |
+| Stop monitoring and exit | **Quit Tour Control** in either menu, or **Ctrl+Q** in the window |
+
+Run `tour-control --tray` after installing the Debian package, or `./tour-control --tray` from the archive or checkout. This does not enable automatic startup at login.
+
+The tray needs a StatusNotifier host and the Dbusmenu GLib bindings (`gir1.2-dbusmenu-glib-0.4` on Ubuntu). On GNOME, enable AppIndicator support if needed. If registration fails, the window stays accessible and closing it quits. If the panel disappears while the window is hidden, the window reopens. The saved preference is a marker file at `$XDG_CONFIG_HOME/tour-control/close-to-tray`, normally under `~/.config`.
 
 ### ANC Lock
 
@@ -106,7 +122,7 @@ This checkout runs directly on Ubuntu 26.04 using system Python 3.10 or later, P
 
 Choose a download from [GitHub Releases](https://github.com/storm-ace/TourForge/releases/latest). Save `SHA256SUMS` alongside it. In that folder, run `sha256sum --check --ignore-missing SHA256SUMS` and check for `OK` beside your filename.
 
-**Debian or Ubuntu** · Open the `.deb` in your package installer or run `sudo apt install ./tour-control_0.1.0_all.deb` for version 0.1.0. Open **Tour Control** from your applications menu. Run `tour-control --version` to check the installed version or `sudo apt remove tour-control` to uninstall it. A previous per-user launcher can take precedence over the system entry. Remove that older shortcut as described below if it still opens the old folder.
+**Debian or Ubuntu** · Open the `.deb` in your package installer or use `sudo apt install ./tour-control_0.2.0_all.deb` with the filename of your download. Open **Tour Control** from your applications menu. Run `tour-control --version` to check the installed version or `sudo apt remove tour-control` to uninstall it. A previous per-user launcher can take precedence over the system entry. Remove that older shortcut as described below if it still opens the old folder.
 
 **Linux archive or source** · Extract the folder on a Linux filesystem. Open a terminal alongside the executable and run the following commands. The menu launcher is optional.
 
@@ -115,7 +131,7 @@ Choose a download from [GitHub Releases](https://github.com/storm-ace/TourForge/
 /usr/bin/python3 tour-control
 ```
 
-The archive launcher creates a per-user desktop entry and icon. Re-run it if the folder moves. To uninstall, close the app and remove `applications/net.stormace.TourControl.desktop` and `icons/hicolor/scalable/apps/net.stormace.TourControl.svg` under `$XDG_DATA_HOME` (normally `~/.local/share`).
+The archive launcher creates a per-user desktop entry and icon. Re-run it if the folder moves. To uninstall, quit the app and remove `applications/net.stormace.TourControl.desktop` and `icons/hicolor/scalable/apps/net.stormace.TourControl.svg` under `$XDG_DATA_HOME` (normally `~/.local/share`).
 
 Local settings, diagnostics, activity and the original EQ are stored together under `$XDG_STATE_HOME/tour-control` (normally `~/.local/state/tour-control`). Keep that directory if you want to retain the original EQ. Removing the app does not undo changes made to the headphones.
 
