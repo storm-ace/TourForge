@@ -1,0 +1,73 @@
+/* Native Adwaita colors and metrics for popovers, buttons, switches and window chrome.
+   The orange accent is also used by the gain handles and headphone mode selector. */
+.tour {
+    --accent-bg-color: #db480c;
+    --accent-color: #be3908;
+    --accent-fg-color: white;
+    --window-bg-color: #fafafa;
+    --sidebar-bg-color: #efefef;
+    --headerbar-bg-color: var(--window-bg-color);
+    --card-bg-color: white;
+}
+.tour.night {
+    --window-bg-color: #19191b;
+    --sidebar-bg-color: #252527;
+    --card-bg-color: #28282b;
+    --accent-color: #ff824b;
+    --accent-bg-color: #f45b20;
+    --window-fg-color: #f7f7f8;
+}
+.tour .numbers { font-variant-numeric: tabular-nums; }
+.tour .hint { font-size: .90em; opacity: .76; }
+.tour .warning { color: var(--warning-color); opacity: 1; }
+.tour .accent { color: var(--accent-color); }
+.tour .strong { font-weight: 600; }
+.tour .heading { font-size: 1.08em; font-weight: 700; }
+.tour .hardware { margin: 0 12px 23px; }
+.tour .hardware .model { font-size: 1.32em; font-weight: 700; letter-spacing: -.3px; }
+.tour .device-state { font-size: .93em; }
+.tour .online { color: var(--success-color); }
+.tour .rail-meta { padding: 14px 20px; font-size: .9em; }
+.tour .navigation-sidebar { padding: 0 12px; }
+.tour .navigation-sidebar row { padding: 7px 13px; margin-bottom: 3px; }
+.tour .navigation-sidebar row:selected { font-weight: 650; }
+.tour .navigation-sidebar row:selected .nav-symbol { color: var(--accent-color); }
+.tour .surface { margin: 16px 27px 28px; }
+.tour .foot { padding: 8px 18px; border-top: 1px solid var(--border-color); }
+.tour .foot button { font-size: .92em; }
+.tour .foot .hint { font-size: .9em; }
+.tour .mode { padding: 7px 1px; border-radius: 12px; }
+.tour .mode label { font-size: .94em; font-weight: 500; }
+.tour .mode .mode-symbol { border-radius: 50%; background-color: rgb(from currentColor r g b / .08); }
+.tour .mode.on .mode-symbol { color: var(--accent-fg-color); background-color: var(--accent-bg-color); }
+.tour .mode.on label { font-weight: 700; }
+.tour .mode:disabled { opacity: 1; }
+.tour .control-list > row { min-height: 60px; padding: 0 6px; }
+.tour .control-list > row .subtitle { font-size: .91em; opacity: .76; }
+.tour .control-list > row scale { min-width: 136px; }
+.tour .control-list > row .lock-hint { font-size: .9em; }
+.tour .faders { margin: 0 0 2px; }
+.tour .faders scale { padding: 0; margin: 10px 0; color: var(--accent-color); }
+.tour .faders scale trough { min-width: 2px; background: transparent; box-shadow: none; }
+.tour .faders scale highlight, .tour .faders scale fill { background: transparent; box-shadow: none; }
+.tour .faders scale slider {
+    background: var(--window-bg-color);
+    border: 3px solid var(--accent-color);
+    box-shadow: none;
+    min-width: 10px;
+    min-height: 10px;
+    margin: -7px;
+}
+.tour .faders scale:hover slider, .tour .faders scale:focus-visible slider { background: var(--accent-color); }
+.tour .faders scale:active slider { background: var(--accent-bg-color); }
+.tour .band { font-size: .9em; font-weight: 600; }
+.tour .presets button { font-size: .94em; padding: 6px 5px; }
+.tour .presets button.on { color: var(--accent-color); background: rgb(from var(--accent-color) r g b / .12); }
+.tour .timeline .entry { padding: 11px 1px; }
+.tour .source { font-size: .9em; font-weight: 650; }
+.tour .entrytext { font-size: .95em; }
+.tour .stats { margin: 4px 0; }
+.tour .power-value { font-size: 1.14em; font-weight: 650; }
+.tour .metric { font-size: 1.65em; font-weight: 650; }
+.tour .log label { font-size: .92em; }
+.tour .log .event { padding: 8px 0; }

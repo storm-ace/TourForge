@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Tour One M2 · Recovery storage calculator</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--text:#142f3e;--muted:#465f69;--jade:#006d65;--faint:#e2eeed;--line:#cddcde;--hot:#a43b1d;--other:#a8b7b9;--run:#204c65;--backup:#0b8b7c;--stage:#db933a}
+body{margin:0;color:var(--text);background:#f3f6f5;font:16px/1.48 system-ui,sans-serif}
+main{width:min(100% - 34px,1000px);margin:26px auto 44px}
+header,.pair,.topline,.controls,.labels,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{border-bottom:1px solid var(--line);padding-bottom:13px;font-size:.74rem;letter-spacing:.08em;font-weight:720}
+header>div{display:flex;align-items:center;gap:10px}
+svg{color:var(--jade)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.16;letter-spacing:-.043em;margin:28px 0 11px}
+.lead{font-size:1.04rem;max-width:83ch;color:var(--muted)}
+h2{font-size:1.18rem;letter-spacing:-.025em}
+.panel{padding:24px 28px;background:white;border:1px solid var(--line);border-radius:16px;margin:22px 0}
+.small,.caption,footer{font-size:.865rem;color:var(--muted)}
+button,input{font:inherit;color:inherit}
+input,output,.value,.balance{font-variant-numeric:tabular-nums}
+button{color:var(--jade);font-size:.86rem;font-weight:660;cursor:pointer;background:white;border:1px solid var(--line);border-radius:8px;padding:7px 12px}
+button:hover{background:#edf5f4}
+:is(button,input,a,summary):focus-visible{outline:3px solid #297ebc;outline-offset:3px}
+.controls{align-items:flex-start;margin:19px 0 14px;gap:24px}
+.controls label{display:block;flex:1;min-width:0;font-size:.87rem;font-weight:650}
+.controls label:nth-child(3){flex:1.45}
+input[type=number]{background:#fafcfb;width:100%;font-size:1rem;font-weight:530;display:block;margin:7px 0 4px;line-height:1.5;border:1px solid #b1c6c8;border-radius:6px;padding:7px 10px}
+input[type=range]{accent-color:var(--jade);width:100%;margin:12px 0 5px;height:24px;cursor:pointer}
+output{color:var(--jade);font-weight:750}
+.caption{display:block;font-weight:400;font-size:.81rem}
+.labels{border-top:1px solid var(--line);margin:22px 0 8px;padding-top:17px;font-size:.8rem;flex-wrap:wrap;justify-content:flex-start;column-gap:22px;color:var(--muted)}
+.labels span{display:inline-flex;align-items:center;gap:6px}
+.labels i{width:12px;height:12px;border-radius:2px;background:var(--fill)}
+.plot{margin:23px 0 18px}
+.pair{font-size:.98rem;font-weight:680;flex-wrap:wrap;gap:1px 12px}
+.balance{font-size:.93rem;font-weight:700;color:var(--jade)}
+.balance.short,#error{color:var(--hot)}
+.track{position:relative;display:flex;background:#f0f3f3;height:23px;border-radius:5px;margin:9px 0 7px}
+.track>span{display:block;flex:none}
+.track>span:first-child{border-radius:4px 0 0 4px}
+.track:after{content:"";position:absolute;top:-4px;bottom:-4px;left:var(--limit);width:2px;transform:translateX(-1px);background:#142f3e}
+.track .over{position:absolute;top:0;bottom:0;width:var(--excess);left:var(--limit);background:repeating-linear-gradient(130deg,#a73018 0 3px,#fee7ce 3px 6px);border-radius:0 4px 4px 0}
+.track>span:nth-child(1){background:var(--run)}
+.track>span:nth-child(2){background:var(--backup)}
+.track>span:nth-child(3){background:var(--stage)}
+.track>span:nth-child(4){background:var(--other)}
+.insight{color:#144740;background:#e8f4f1;padding:14px 16px;border-radius:7px;font-size:.93rem}
+#ceiling{font-weight:690}
+details{border-top:1px solid var(--line);padding:16px 0 0;margin-top:18px}
+summary{cursor:pointer;font-weight:670;font-size:.93rem}
+details p{font-size:.91rem;margin:11px 0 0;color:var(--muted)}
+code{font-size:.9em;overflow-wrap:anywhere}
+a{color:var(--jade);text-underline-offset:3px}
+.note{line-height:1.54;max-width:94ch;margin:9px 0}
+footer{padding-top:17px;border-top:1px solid var(--line);margin-top:24px;flex-wrap:wrap}
+footer a{margin-right:16px}
+@media(max-width:680px){
+main{margin-top:16px}
+header{font-size:.66rem;letter-spacing:.025em}
+.panel{padding:17px 15px}
+.controls{display:grid;grid-template-columns:1fr 1.4fr;gap:14px}
+.controls label:last-child{grid-column:1/-1}
+.labels{gap:7px 16px}
+.pair{display:block}
+.balance{display:block;font-size:.88rem}
+h2{font-size:1.08rem}
+button{white-space:nowrap}
+}
+@media(max-width:420px){.controls{grid-template-columns:1fr}.topline{flex-wrap:wrap}}
+@media print{body{background:white;font-size:12px}main{width:100%;margin:0}.panel{padding:14px}button{display:none}.track,.labels i{print-color-adjust:exact;-webkit-print-color-adjust:exact}.plot{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<header><div><svg width="25" height="25" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M3 19v-5a11 11 0 0122 0v5"/><rect x="3" y="14" width="6" height="10" rx="2"/><rect x="19" y="14" width="6" height="10" rx="2"/></svg> JBL TOUR ONE M2</div><span>PRODUCT 2085 &nbsp; / &nbsp; 6.8.0</span></header>
+<h1>Could a recovery copy fit?</h1>
+<p class="lead">The main firmware build targets <strong>8 MiB of flash</strong>. A compressed backup might fit alongside a running image. Keeping a separate update on the headset at the same time is the tighter constraint. The chip capacity, actual free space and RAM remain unverified.</p>
+<section class="panel" aria-labelledby="calc">
+<div class="topline"><h2 id="calc">Compare storage needs</h2><button id="reset" type="button">Reset estimates</button></div>
+<div class="controls">
+<label>Flash capacity (MiB)<input type="number" id="flash" min="1" max="64" step="0.25" value="8" required><span class="caption">Main build setting</span></label>
+<label>Running image (bytes)<input type="number" id="app" min="1" max="67108864" step="1" value="4102084" required><span class="caption">Starts at the expanded update size</span></label>
+<label><span class="pair"><span>Other space</span><output id="reserveLabel" for="reserve">200 KiB</output></span><input id="reserve" aria-label="Other space in KiB" type="range" min="0" max="4096" step="4" value="200"><span class="caption">Estimate for boot code, data and recovery overhead</span></label>
+</div>
+<noscript>Enable JavaScript locally to compare the cases. At the defaults, two expanded images exceed the budget by 20,360 bytes. The compressed case leaves 1,840,149 bytes before other unknowns.</noscript>
+<p id="error" role="alert" hidden>Use 1–64 MiB in steps of 0.25 and a whole running image size from 1 to 67,108,864 bytes.</p>
+<div id="results" aria-live="polite">
+<div class="labels"><span><i style="--fill:var(--run)"></i>Running image</span><span><i style="--fill:var(--backup)"></i>Stock copy</span><span><i style="--fill:var(--stage)"></i>Next update</span><span><i style="--fill:var(--other)"></i>Other space</span><span><i style="--fill:var(--text);width:2px;height:16px"></i><b id="marker">8 MiB</b> limit</span></div>
+<div id="chart"></div>
+<div class="insight"><span id="ceiling"></span> <span>These are hypothetical byte counts. A positive balance cannot establish that the space is free or that recovery can run.</span></div>
+</div>
+<details>
+<summary>Where the numbers come from</summary>
+<p>The archived Harman release for product 2085 is 2,241,575 bytes. Its 16 LZMA parts expand to 4,102,084 bytes in memory. Those lengths stand in for storage needs. The actual installation layout and working RAM requirements are unknown. All rows use one common scale. Stripes indicate an overrun.</p>
+<p>The main <code>Tour_One_2</code> build contains <code>FLASH_SIZE=0x800000</code>. The <code>dsp_m55_tour_one_2</code> record lists 1 MiB. There is no evidence that the DSP field adds separate storage. A diagnostic string distinguishes configured capacity from physical capacity. Its placeholders give no runtime measurement.</p>
+<p>The starting allowance treats <code>OTA_CODE_OFFSET</code> (128 KiB) and three section sizes for audio (64 KiB), user data (4 KiB) and factory data (4 KiB) as separate costs. These fields may overlap or already be counted elsewhere. The actual partition map remains unconfirmed. Set the slider to zero for the raw comparison.</p>
+<p>Voice prompts, an update log, space for recovery code, alignment and temporary storage could require more. The third row sets aside a fresh update the same size as the current download. A compressed file needs a functioning installer before it can restore anything.</p>
+</details>
+</section>
+<section>
+<h2>What would make a fallback reliable?</h2>
+<p class="small note">Recovery has to start even when the new firmware cannot. A bootloader could try a new build once and revert after a reset if it never passes its health checks. The <a href="https://docs.mcuboot.com/design.html" target="_blank" rel="noopener noreferrer">MCUboot design</a> illustrates this pattern. Its availability on this headset is unknown.</p>
+<p class="small note">Before relying on a backup, confirm the physical flash and partition layout, preserve calibration and other unit-specific data, and verify an independent restore after a failed start or power loss on spare hardware. Keep a separate backup off the headset. A settings reset cannot establish firmware recovery.</p>
+</section>
+<footer><span>31 Dec 2026 · Offline calculator · No headset access</span><span><a href="https://storage.harman.com/MyJBLHeadphones/ota/release/2085/ota_config.json" target="_blank" rel="noopener noreferrer">Harman manifest</a><a href="https://support.jbl.com/us/en/howto/factory-reset-procedure-tour-series-mhduwr4yuz-us/000053915.html" target="_blank" rel="noopener noreferrer">JBL reset guide</a></span></footer>
+</main>
+<script>
+'use strict';
+const id=s=>document.getElementById(s), fmt=n=>n.toLocaleString('en-US');
+const full=4102084, packed=2241575, MiB=1048576;
+function budget(cap,run,reserve) {
+  return [
+    ['Running image + expanded stock copy',full,0],
+    ['Running image + compressed stock copy',packed,0],
+    ['Running image + compressed copy + next update',packed,packed]
+  ].map(([label,stock,next])=>{
+    const parts=[run,stock,next,reserve];
+    const total=parts.reduce((a,b)=>a+b,0);
+    return {label,parts,total,left:cap-total};
+  });
+}
+function render(){
+  const allowance=Number(id('reserve').value);
+  id('reserveLabel').textContent=fmt(allowance)+' KiB';
+  const ok=id('flash').validity.valid&&id('app').validity.valid;
+  id('error').hidden=ok; id('results').hidden=!ok;
+  if(!ok)return;
+  const cap=Number(id('flash').value)*MiB, run=Number(id('app').value), others=allowance*1024;
+  const rows=budget(cap,run,others);
+  const max=Math.max(cap,...rows.map(r=>r.total));
+  const pct=n=>(100*n/max)+'%';
+  id('marker').textContent=fmt(cap/MiB)+' MiB';
+  id('chart').replaceChildren();
+  for(const row of rows){
+    const plot=document.createElement('div'); plot.className='plot';
+    const balance=row.left===0?'Exact fit, no margin':fmt(Math.abs(row.left))+' bytes '+(row.left>0?'left':'over');
+    plot.innerHTML='<div class="pair"><span>'+row.label+'</span><span class="balance '+(row.left<=0?'short':'')+'">'+balance+'</span></div>'+
+      '<div class="track" aria-hidden="true" style="--limit:'+pct(cap)+';--excess:'+pct(Math.max(0,-row.left))+'">'+row.parts.map(x=>'<span style="width:'+pct(x)+'"></span>').join('')+(row.left<0?'<i class="over"></i>':'')+'</div>'+
+      '<div class="caption">'+row.parts.filter(x=>x>0).map(fmt).join(' + ')+' = '+fmt(row.total)+' bytes</div>';
+    id('chart').appendChild(plot);
+  }
+  const ceiling=cap-2*packed-others;
+  id('ceiling').textContent=ceiling>0?'With a separate update and compressed backup, the running image can use at most '+fmt(ceiling)+' bytes under these assumptions.':'The compressed backup, next update and allowance leave no room for a running image.';
+}
+for(const field of ['app','reserve','flash'])id(field).addEventListener('input',render);
+id('reset').addEventListener('click',()=>{for(const key of ['app','reserve','flash'])id(key).value=id(key).defaultValue;render()});
+render();
+</script>
+</body></html>

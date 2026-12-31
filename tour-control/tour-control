@@ -1,0 +1,4 @@
+#!/usr/bin/python3
+from tourcontrol.app import App
+
+raise SystemExit(App().run())

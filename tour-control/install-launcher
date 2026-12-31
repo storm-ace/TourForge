@@ -1,0 +1,44 @@
+#!/usr/bin/python3
+"""Add a user-only application entry for this checkout."""
+
+import os
+import shutil
+import subprocess
+from pathlib import Path
+
+project = Path(__file__).resolve().parent
+data = Path(os.environ.get('XDG_DATA_HOME') or Path.home() / '.local/share')
+name = 'net.stormace.TourControl'
+desktop = data / 'applications' / (name + '.desktop')
+icon = data / 'icons/hicolor/scalable/apps' / (name + '.svg')
+if desktop.exists() and 'X-Tour-Control=true' not in desktop.read_text():
+    raise SystemExit('A different launcher already exists at ' + str(desktop))
+if (
+    icon.exists()
+    and not desktop.exists()
+    and icon.read_bytes() != (project / 'assets/tour-control.svg').read_bytes()
+):
+    raise SystemExit('A different icon already exists at ' + str(icon))
+for path in [desktop, icon]:
+    path.parent.mkdir(parents=True, exist_ok=True)
+program = str(project / 'tour-control')
+if any(c in program for c in '"$\\`\n\r'):
+    raise SystemExit('Move the project to a simpler directory name first.')
+entry = f"""[Desktop Entry]
+Type=Application
+Name=Tour Control
+GenericName=JBL headset control
+Comment=Control noise cancellation, sound and Bluetooth for the JBL Tour One M2
+Keywords=JBL;Tour;headset;headphones;audio;Bluetooth;equalizer;noise;ANC;
+Exec=/usr/bin/python3 "{program.replace('%', '%%')}"
+Icon={name}
+Categories=AudioVideo;Audio;
+StartupNotify=true
+Terminal=false
+X-Tour-Control=true
+"""
+shutil.copyfile(project / 'assets/tour-control.svg', icon)
+desktop.write_text(entry)
+if shutil.which('desktop-file-validate'):
+    subprocess.run(['desktop-file-validate', str(desktop)], check=True)
+print('Installed', desktop)

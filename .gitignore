@@ -1,0 +1,28 @@
+# Python build and test output
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+.coverage
+
+# Local reference material and device data
+/private/
+/firmware/
+/captures/
+/diagnostics/
+*.bin
+*.img
+*.rom
+*.hex
+*.dfu
+*.zip
+*.pcap*
+*.btsnoop
+*.log
+ota_config.json
+tour-one-m2.png
+Tour-Control-Diagnostics*.txt
+*.pdf
+.env
+.env.*
