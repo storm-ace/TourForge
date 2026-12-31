@@ -102,6 +102,12 @@ From an extracted copy on a Linux filesystem, run the following commands.
 
 The installer creates a per-user desktop entry and icon. Re-run it if the folder moves. To uninstall, close the app and remove `applications/net.stormace.TourControl.desktop` and `icons/hicolor/scalable/apps/net.stormace.TourControl.svg` under `$XDG_DATA_HOME` (normally `~/.local/share`). Local settings, diagnostics, activity and the original EQ are stored together under `$XDG_STATE_HOME/tour-control` (normally `~/.local/state/tour-control`). Keep that directory if you want to retain the original EQ. Removing the app does not undo changes made to the headphones.
 
+### Headset photo
+
+To match the screenshots, save [JBL’s black Tour One M2 photo](https://global.jbl.com/dw/image/v2/BFND_PRD/on/demandware.static/-/Sites-masterCatalog_Harman/default/dw0a74a507/JBL_TOUR_One_M2_ProductImage_Hero_Black.png?sh=535&sw=535) as `assets/tour-one-m2.png` in this directory and reopen Tour Control. You can also use your own PNG.
+
+The app reads the photo locally and never downloads it. If the file is missing or unreadable, the sidebar starts with the model name and connection status. Git ignores the local PNG.
+
 ### Checks
 
 ```sh

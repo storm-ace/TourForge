@@ -2,6 +2,8 @@
 
 import os
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
 
 from tests.test_headset import curve
@@ -26,6 +28,30 @@ class InterfaceTests(unittest.TestCase):
             'fields': {'eq': curve(), 'mode': 0, 'battery': 64},
         }
         self.window.render(self.device)
+
+    def test_optional_headset_photo(self):
+        import cairo
+
+        from tourcontrol.app import Gtk, device_header
+
+        with TemporaryDirectory() as folder, patch('tourcontrol.app.ASSETS', Path(folder)):
+            path = Path(folder) / 'tour-one-m2.png'
+            for state in ('missing', 'invalid'):
+                with self.subTest(state=state):
+                    if state == 'invalid':
+                        path.write_bytes(b'bad PNG')
+                    status = Gtk.Label(label='Connected')
+                    header = device_header(status)
+                    model = header.get_first_child()
+                    self.assertEqual(model.get_label(), 'JBL Tour One M2')
+                    self.assertEqual(model.get_next_sibling(), status)
+
+            cairo.ImageSurface(cairo.FORMAT_ARGB32, 2, 2).write_to_png(str(path))
+            header = device_header(Gtk.Label())
+            photo = header.get_first_child()
+            self.assertIsInstance(photo, Gtk.Picture)
+            self.assertEqual(photo.get_paintable().get_intrinsic_width(), 2)
+            self.assertEqual(photo.get_next_sibling().get_label(), 'JBL Tour One M2')
 
     def test_sidebar_and_shortcuts(self):
         from tourcontrol.app import TABS, Gdk

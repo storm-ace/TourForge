@@ -60,6 +60,25 @@ def label(text='', css='', expand=False):
     return style(Gtk.Label(label=text, xalign=0, hexpand=expand, valign=CENTER), css)
 
 
+def device_header(status):
+    model = label('JBL Tour One M2', 'model')
+    model.set_halign(CENTER)
+    device = column(model, status, gap=6, css='hardware')
+    try:
+        photo = Gdk.Texture.new_from_filename(str(ASSETS / 'tour-one-m2.png'))
+    except GLib.Error:
+        # The product photo is optional and kept outside version control.
+        device.set_margin_top(18)
+    else:
+        image = Gtk.Picture.new_for_paintable(photo)
+        image.set_content_fit(Gtk.ContentFit.CONTAIN)
+        image.set_size_request(198, 198)
+        image.set_halign(CENTER)
+        image.set_alternative_text('JBL Tour One M2 headphones')
+        device.prepend(image)
+    return device
+
+
 def button(text, cb, css=''):
     w = style(Gtk.Button(label=text, valign=CENTER), css)
     w.connect('clicked', lambda *_: cb())
@@ -237,11 +256,6 @@ class Window(Adw.ApplicationWindow):
             self.scroll.get_vadjustment().set_value(0)
 
     def device_panel(self):
-        image = Gtk.Picture.new_for_filename(str(ASSETS / 'tour-control.svg'))
-        image.set_content_fit(Gtk.ContentFit.CONTAIN)
-        image.set_size_request(198, 198)
-        image.set_halign(CENTER)
-        image.set_alternative_text('Tour Control headphones')
         self.link = label()
         self.dot = label('●')
         self.meta = label('', 'hint rail-meta')
@@ -253,9 +267,7 @@ class Window(Adw.ApplicationWindow):
         self.battery_box = box(self.meter, self.charge, gap=5)
         status = box(box(self.dot, self.link, gap=6), self.battery_box, gap=14, css='device-state')
         status.set_halign(CENTER)
-        model = label('JBL Tour One M2', 'model')
-        model.set_halign(CENTER)
-        device = column(image, model, status, gap=6, css='hardware')
+        device = device_header(status)
         self.navigation = style(
             Gtk.ListBox(selection_mode=Gtk.SelectionMode.BROWSE), 'navigation-sidebar'
         )

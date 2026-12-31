@@ -7,9 +7,6 @@
       <stop offset=".72" stop-color="#151b29"/>
       <stop offset="1" stop-color="#2e2228"/>
     </linearGradient>
-    <linearGradient id="mint" x1="0" x2="0" y2="1">
-      <stop stop-color="#b5fbe3"/><stop offset="1" stop-color="#53d8c5"/>
-    </linearGradient>
     <linearGradient id="cool">
       <stop stop-color="#42d4c2" stop-opacity=".2"/>
       <stop offset=".56" stop-color="#71eed1"/>
@@ -30,10 +27,5 @@
     <path stroke="url(#cool)" d="M12 101v6 M24 98v12 M36 91v26 M48 96v16 M60 100v8 M72 95v18 M84 84v40 M96 89v30 M108 74v60 M120 60v88 M132 82v44 M144 70v68 M156 47v114 M168 29v150 M180 56v96 M192 40v128 M204 76v56 M216 66v76 M228 88v32 M240 95v18 M252 87v34 M264 93v22 M276 99v10 M288 96v16 M300 101v6 M312 101v6"/>
     <path stroke="url(#warm)" d="M888 101v6 M900 101v6 M912 95v18 M924 98v12 M936 88v32 M948 79v50 M960 91v26 M972 86v36 M984 70v68 M996 56v96 M1008 72v64 M1020 43v122 M1032 29v150 M1044 58v92 M1056 77v54 M1068 64v80 M1080 83v42 M1092 93v22 M1104 88v32 M1116 78v52 M1128 93v22 M1140 90v28 M1152 97v14 M1164 100v8 M1176 96v16 M1188 101v6"/>
   </g>
-  <g transform="translate(335 38)">
-    <path d="M15 83V61a49 49 0 0 1 98 0v22" stroke="url(#mint)" stroke-width="10" fill="none"/>
-    <path d="M23 66Q6 66 6 83v11q0 17 17 17h10V66zm82 0q17 0 17 17v11q0 17-17 17H95V66z" fill="#f3f9ff"/>
-    <path d="M48 79v17m16-39v60m16-44v28" stroke="url(#mint)" stroke-width="9" stroke-linecap="round"/>
-  </g>
-  <text x="486" y="130" font-family="Inter,Arial,Liberation Sans,sans-serif" font-weight="700" font-size="81" letter-spacing="-3.3" fill="#f5faff">Tour<tspan fill="#7ee9d3">Forge</tspan></text>
+  <text x="600" y="135" text-anchor="middle" font-family="Inter,Arial,Liberation Sans,sans-serif" font-weight="700" font-size="96" letter-spacing="-4" fill="#f5faff">Tour<tspan fill="#7ee9d3">Forge</tspan></text>
 </svg>

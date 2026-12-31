@@ -46,7 +46,7 @@
   </tr>
 </table>
 
-<sub>Tour Control running with simulated headset data. Select a screenshot to open the full-size view in the guide.</sub>
+<sub>Screenshots use simulated headset data and an <a href="tour-control/README.md#headset-photo">optional local photo</a> from JBL. Select a screenshot for the full-size view.</sub>
 
 <a name="run-tour-control"></a>
 
@@ -177,4 +177,4 @@ On a desktop with the GTK dependencies installed, include the GUI tests with the
 
 ---
 
-TourForge is an independent project licensed under [Apache 2.0](LICENSE). It is unaffiliated with JBL or Harman. Their products and firmware remain the property of their respective rights holders.
+TourForge is an independent project licensed under [Apache 2.0](LICENSE). It is unaffiliated with JBL or Harman. The JBL product photo shown in the screenshots is excluded from the project license. JBL and Harman retain their rights to their products, artwork and firmware.
